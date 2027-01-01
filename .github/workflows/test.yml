@@ -1,0 +1,65 @@
+name: Test the ticket audit
+'on':
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run offline tests
+        run: python3 -I -S -B test_audit.py -v
+
+      - name: Check the fictional example
+        id: demo
+        uses: ./
+        with:
+          batch: public-example
+
+      - name: Generate a different batch inside this job
+        shell: bash
+        run: |
+          python3 -I -S -B - <<'PY'
+          import json
+          from pathlib import Path
+          batch = json.loads(Path("examples/ticket-classification/sample.json").read_text())
+          batch["contract"]["acceptance"]["min_acceptance_rate"] = 0.90
+          batch["tickets"].append({"id": "T5", "reference": "returns", "router-a": "returns", "router-b": "returns"})
+          path = Path("audits/current.json")
+          path.parent.mkdir(exist_ok=True)
+          path.write_text(json.dumps(batch))
+          PY
+
+      - name: Score the generated batch
+        id: current
+        uses: ./
+        with:
+          batch: audits/current.json
+
+      - name: Verify the two decisions and aggregate outputs
+        shell: bash
+        env:
+          FIRST: ${{ steps.demo.outputs.winner }}
+          SECOND: ${{ steps.current.outputs.winner }}
+          DECISION: ${{ steps.current.outputs.decision }}
+          METRICS: ${{ steps.current.outputs.results }}
+        run: |
+          python3 -I -S -B - <<'PY'
+          import json
+          import os
+          assert os.environ["FIRST"] == "1"
+          assert os.environ["SECOND"] == "2"
+          assert os.environ["DECISION"] == "winner"
+          a, b = json.loads(os.environ["METRICS"])
+          assert a["accepted"] == 4 and a["attempted"] == 5 and not a["meets_minimum"]
+          assert b["accepted"] == 5 and b["meets_minimum"] and b["cost_per_accepted_micros"] == 8000
+          print("Verified demo winner 1 and generated five-ticket batch winner 2.")
+          PY
