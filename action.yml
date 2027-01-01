@@ -1,0 +1,30 @@
+name: Support Ticket Classification Audit by LoopDose
+description: Compare support ticket routing accuracy and cost per correct ticket on saved predictions, including retries and review.
+author: LoopDose
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  batch:
+    description: Workspace-relative JSON file or public-example for four fictional tickets
+    required: true
+outputs:
+  decision:
+    description: One of winner, tie, no-qualifier or incomplete-cost
+    value: ${{ steps.score.outputs.decision }}
+  winner:
+    description: One-based run number in input order, empty unless there is a unique winner
+    value: ${{ steps.score.outputs.winner }}
+  results:
+    description: JSON array of aggregate metrics in input order
+    value: ${{ steps.score.outputs.results }}
+runs:
+  using: composite
+  steps:
+    - name: Compare reviewed queues and total costs
+      id: score
+      shell: bash
+      env:
+        ROUTING_BATCH: ${{ inputs.batch }}
+        ROUTING_ACTION_PATH: ${{ github.action_path }}
+      run: python3 -I -S -B "$ROUTING_ACTION_PATH/audit.py"
