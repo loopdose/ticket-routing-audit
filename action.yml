@@ -1,6 +1,6 @@
-name: Support Ticket Classification Audit by LoopDose
+name: Support Ticket Classification Audit by Loopdose
 description: Compare support ticket routing accuracy and cost per correct ticket on saved predictions, including retries and review.
-author: LoopDose
+author: Loopdose
 branding:
   icon: check-circle
   color: blue
