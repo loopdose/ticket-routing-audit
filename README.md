@@ -1,6 +1,8 @@
-# Support Ticket Classification Audit by LoopDose
+# Support Ticket Classification Audit by Loopdose
 
-Which support ticket routing classifier meets your accuracy floor at the lowest **cost per correctly routed support ticket**? Compare saved predictions with reviewed queues in one GitHub Actions step. Include paid retries and human review. The JSON file can come from an earlier step in the same job. No pip install, API key, LoopDose account or model calls.
+Which support ticket routing classifier meets your accuracy floor at the lowest **cost per correctly routed support ticket**? Compare saved predictions with reviewed queues in one GitHub Actions step. Include paid retries and human review. The JSON file can come from an earlier step in the same job. No pip install, API key, Loopdose account or model calls.
+
+This action applies [Loopdose’s cost per successful result method](https://github.com/loopdose/loopdose#check-your-own-runs) to ticket routing. Use the same rule and the same reviewed tickets for every candidate.
 
 ## Try four fictional tickets
 
@@ -54,7 +56,7 @@ For recurring reviews of committed batches, the [pull request guide](https://git
 - Use a workspace-relative JSON path. Keep the queue text contract shown in the sample. Set a minimum fraction greater than zero and at most one.
 - Use one row per distinct ticket, up to 10,000. Each row needs a unique nonblank string `id`, a reviewed `reference` queue and each router's final queue. Missing or null predictions count as incorrect. Do not duplicate tickets for retries.
 - Use 1–100 runs with unique lowercase aliases like `router-a`. Aliases must match the prediction keys. Supply `retries` and total costs in millionths of a US dollar. Include all attempts, review, compute, correction, setup and other costs. The retry count itself adds no charge. Use zero for known zero costs and null for unknowns.
-- Keep ticket text and personal data out of the file. The job summary contains counts, prices, floor and a SHA-256 digest of the input. Outputs omit IDs, queue values and aliases. Use files and aggregates appropriate for the job's audience. The action never posts comments or sends reports to LoopDose.
+- Keep ticket text and personal data out of the file. The job summary contains counts, prices, floor and a SHA-256 digest of the input. Outputs omit IDs, queue values and aliases. Use files and aggregates appropriate for the job's audience. The action never posts comments or sends reports to Loopdose.
 
 ## Outputs
 
